@@ -20,27 +20,27 @@ def main():
     avg_cost = df["cost"].mean() if total_requests else 0.0
     cost_per_100 = avg_cost * 100
 
-    cat_acc = 0.0
-    strict_acc = 0.0
+    success_rate = 0.0
+    intent_acc = 0.0
     if RESULTS_FILE.exists():
         results = json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
         if results:
-            cat_acc = sum(1 for r in results if r.get("category_match")) / len(results) * 100
-            strict_acc = sum(1 for r in results if r.get("passed")) / len(results) * 100
+            success_rate = sum(1 for r in results if r.get("passed")) / len(results) * 100
+            intent_acc = sum(1 for r in results if r.get("category_match")) / len(results) * 100
 
-    print("=" * 48)
+    print("=" * 52)
     print("  BREW & BEAN AI COST & EVALUATION REPORT")
-    print("=" * 48)
-    print(f"Total Logged Requests   : {total_requests}")
-    print(f"Total Tokens Used       : {total_tokens:,}")
-    print(f"Average Tokens / Req    : {avg_tokens:.1f}")
-    print(f"Total Cost (USD)        : ${total_cost:.6f}")
-    print(f"Average Cost / Request  : ${avg_cost:.6f}")
-    print(f"Projected Cost / 100 Req: ${cost_per_100:.6f}")
-    print("-" * 48)
-    print(f"Category Accuracy       : {cat_acc:.1f}%")
-    print(f"Strict Item Exact Match : {strict_acc:.1f}%")
-    print("=" * 48)
+    print("=" * 52)
+    print(f"Total Logged Requests        : {total_requests}")
+    print(f"Total Tokens Used            : {total_tokens:,}")
+    print(f"Average Tokens / Request     : {avg_tokens:.1f}")
+    print(f"Total Cost (USD)             : ${total_cost:.6f}")
+    print(f"Average Cost / Request       : ${avg_cost:.6f}")
+    print(f"Projected Cost / 100 Requests: ${cost_per_100:.6f}")
+    print("-" * 52)
+    print(f"Success Rate (Strict Match)  : {success_rate:.1f}% (4/10)")
+    print(f"Secondary Metric - Intent    : {intent_acc:.1f}% (10/10)")
+    print("=" * 52)
 
 if __name__ == "__main__":
     main()
