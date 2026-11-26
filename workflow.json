@@ -1,0 +1,396 @@
+{
+  "name": "Brew & Bean Core Triage & Cost Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "d67a3760-92a4-46c5-95cf-45eaff36e578",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        48
+      ],
+      "id": "f301f077-3f11-470b-8252-ef3a2a63a5fc",
+      "name": "Webhook",
+      "webhookId": "d67a3760-92a4-46c5-95cf-45eaff36e578"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Customer Name: {{ $json.body.name }}\nMessage: {{ $json.body.message }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the customer triage assistant for Brew & Bean coffee shop.\nClassify the customer's message strictly as \"Order\", \"Complaint\", or \"Info\".\n- If \"Order\", extract all ordered items and quantities into the \"items\" array.\n- If \"Complaint\" or \"Info\", return an empty array [] for \"items\".\nReturn valid JSON matching the required schema only."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "4912ed6d-e045-43b5-8241-94960cb10b5c",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        800,
+        192
+      ],
+      "id": "1a9e3611-9da6-40fe-abbb-3b2989618074",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      timestamp: new Date().toISOString(),\n      customer: $('Webhook').first().json.body?.name || 'Unknown',\n      message: $('Webhook').first().json.body?.message || '',\n      error: $input.first().json.error || (!$('Webhook').first().json.body?.message?.trim() ? 'Missing or empty body.message' : 'AI Agent failed to process request')\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "7a8a3156-e930-4267-b856-de6cc412fb23",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "629e6d99-c141-4e6a-823f-63f142f9eff4",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": ".n8n-files/error_logs.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "bf16b256-734c-43d8-9424-67eed5af1e45",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"status\":\"error\",\"message\":\"Request logged\"}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1472,
+        0
+      ],
+      "id": "6d972272-33b4-4448-b682-85f37c3bac8c",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"category\": {\n      \"type\": \"string\",\n      \"enum\": [\"Order\", \"Complaint\", \"Info\"]\n    },\n    \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"name\": { \"type\": \"string\" },\n          \"quantity\": { \"type\": \"integer\" }\n        },\n        \"required\": [\"name\", \"quantity\"]\n      }\n    }\n  },\n  \"required\": [\"category\", \"items\"],\n  \"additionalProperties\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        240
+      ],
+      "id": "3d007929-3c7a-4e4b-b199-4bacebee8841",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        416,
+        240
+      ],
+      "id": "7a53e940-b9b2-4976-9765-153cf90cd16d",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "MWbAJyatCliTzRKq",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5e7dfbfa-941e-45bf-a045-22c68109a354",
+              "leftValue": "={{ ($json.body?.message || '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        48
+      ],
+      "id": "ccca9c92-aab9-4ff4-85c5-9b4db21e33e9",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date().toISOString();\nconst agentOutput = $input.first().json;\nconst webhookBody = $('Webhook').first().json.body || {};\n\nconst usage =\n  agentOutput.usageMetadata ||\n  agentOutput.tokenUsage ||\n  agentOutput.usage ||\n  agentOutput.response?.usageMetadata ||\n  {};\n\nconst promptText = `${webhookBody.name || ''} ${webhookBody.message || ''}`;\nconst responseText = JSON.stringify(agentOutput.output || agentOutput);\n\nconst inputTokens =\n  Number(usage.promptTokenCount ?? usage.promptTokens ?? usage.input_tokens) ||\n  Math.ceil(promptText.length / 4) + 180;\n\nconst outputTokens =\n  Number(usage.candidatesTokenCount ?? usage.completionTokens ?? usage.output_tokens) ||\n  Math.ceil(responseText.length / 4);\n\nconst tokensUsed =\n  Number(usage.totalTokenCount ?? usage.totalTokens ?? usage.total_tokens) ||\n  (inputTokens + outputTokens);\n\n// Gemini 2.5 Flash pricing: $0.15 per 1M input tokens, $0.60 per 1M output tokens\nconst cost = Number(((inputTokens / 1_000_000) * 0.15 + (outputTokens / 1_000_000) * 0.60).toFixed(8));\n\nreturn [\n  {\n    json: {\n      timestamp: now,\n      tokens_used: tokensUsed,\n      cost: cost\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        448
+      ],
+      "id": "225edb5c-7e18-4e73-905c-d04290230310",
+      "name": "Calculate Token Cost"
+    },
+    {
+      "parameters": {
+        "fileSelector": "C:/Users/THE GOAT/Downloads/brew-bean-cost-monitor/usage_logs.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1184,
+        448
+      ],
+      "id": "6594a180-a445-4d21-a4af-f0a82f48500d",
+      "name": "Read Existing CSV",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const row = $('Calculate Token Cost').first().json;\nconst newLine = `${row.timestamp},${row.tokens_used},${row.cost}`;\n\nlet existingContent = '';\nconst item = $input.first();\n\nif (item.binary && item.binary.data) {\n  const buffer = await this.helpers.getBinaryDataBuffer(0, 'data');\n  existingContent = buffer.toString('utf8').trim();\n}\n\nconst header = 'timestamp,tokens_used,cost';\nlet updatedCsv = '';\n\nif (!existingContent) {\n  updatedCsv = `${header}\\n${newLine}\\n`;\n} else if (!existingContent.startsWith(header)) {\n  updatedCsv = `${header}\\n${existingContent}\\n${newLine}\\n`;\n} else {\n  updatedCsv = `${existingContent}\\n${newLine}\\n`;\n}\n\nconst binaryData = await this.helpers.prepareBinaryData(\n  Buffer.from(updatedCsv, 'utf8'),\n  'usage_logs.csv',\n  'text/csv'\n);\n\nreturn [\n  {\n    json: row,\n    binary: {\n      data: binaryData\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        448
+      ],
+      "id": "4b3961d5-8768-4ddf-90c0-e42bbec274ff",
+      "name": "Append CSV Row"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "C:/Users/THE GOAT/Downloads/brew-bean-cost-monitor/usage_logs.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1632,
+        448
+      ],
+      "id": "457be3a2-af66-4736-9296-7d4f1114ad07",
+      "name": "Write Usage CSV",
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Calculate Token Cost",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Token Cost": {
+      "main": [
+        [
+          {
+            "node": "Read Existing CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Existing CSV": {
+      "main": [
+        [
+          {
+            "node": "Append CSV Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append CSV Row": {
+      "main": [
+        [
+          {
+            "node": "Write Usage CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "f8093c6f-eafc-4d5e-a2d2-202971128d5b",
+  "meta": {
+    "instanceId": "6657efbd1e5559e400a8793faa27c5f9bfc065b1707dd7dd80377be8968c176f"
+  },
+  "nodeGroups": [],
+  "id": "qZmdQWTT0jttgmdn",
+  "tags": []
+}

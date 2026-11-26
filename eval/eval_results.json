@@ -1,0 +1,251 @@
+[
+  {
+    "id": 1,
+    "edge_case": "Mixed past complaint with an active new order",
+    "expected": {
+      "category": "Order",
+      "items": [
+        {
+          "name": "Caramel Macchiato",
+          "quantity": 2
+        },
+        {
+          "name": "Blueberry Muffin",
+          "quantity": 1
+        }
+      ]
+    },
+    "actual": {
+      "category": "Order",
+      "items": [
+        {
+          "name": "caramel macchiato",
+          "quantity": 2
+        },
+        {
+          "name": "blueberry muffin",
+          "quantity": 1
+        }
+      ]
+    },
+    "category_match": true,
+    "items_match": true,
+    "passed": true
+  },
+  {
+    "id": 2,
+    "edge_case": "Sarcastic 'Thanks a lot' phrasing masking a complaint",
+    "expected": {
+      "category": "Complaint",
+      "items": [
+        {
+          "name": "Espresso",
+          "quantity": 1
+        },
+        {
+          "name": "Croissant",
+          "quantity": 1
+        }
+      ]
+    },
+    "actual": {
+      "category": "Complaint",
+      "items": []
+    },
+    "category_match": true,
+    "items_match": false,
+    "passed": false
+  },
+  {
+    "id": 3,
+    "edge_case": "Mentions a drink name inside a menu/hours question without ordering",
+    "expected": {
+      "category": "Info",
+      "items": []
+    },
+    "actual": {
+      "category": "Info",
+      "items": []
+    },
+    "category_match": true,
+    "items_match": true,
+    "passed": true
+  },
+  {
+    "id": 4,
+    "edge_case": "Word-based quantities ('half a dozen', 'a couple of', 'three')",
+    "expected": {
+      "category": "Order",
+      "items": [
+        {
+          "name": "Glazed Donut",
+          "quantity": 6
+        },
+        {
+          "name": "Cold Brew",
+          "quantity": 2
+        },
+        {
+          "name": "Flat White",
+          "quantity": 3
+        }
+      ]
+    },
+    "actual": {
+      "category": "Order",
+      "items": [
+        {
+          "name": "glazed donuts",
+          "quantity": 6
+        },
+        {
+          "name": "cold brews",
+          "quantity": 2
+        },
+        {
+          "name": "flat whites",
+          "quantity": 3
+        }
+      ]
+    },
+    "category_match": true,
+    "items_match": false,
+    "passed": false
+  },
+  {
+    "id": 5,
+    "edge_case": "Delivery delay complaint referencing ordered items",
+    "expected": {
+      "category": "Complaint",
+      "items": [
+        {
+          "name": "Cappuccino",
+          "quantity": 2
+        }
+      ]
+    },
+    "actual": {
+      "category": "Complaint",
+      "items": []
+    },
+    "category_match": true,
+    "items_match": false,
+    "passed": false
+  },
+  {
+    "id": 6,
+    "edge_case": "Product nutrition inquiry that should not trigger an order",
+    "expected": {
+      "category": "Info",
+      "items": []
+    },
+    "actual": {
+      "category": "Info",
+      "items": []
+    },
+    "category_match": true,
+    "items_match": true,
+    "passed": true
+  },
+  {
+    "id": 7,
+    "edge_case": "Heavy spelling typos and shorthand ('mochaa', 'cookis', 'choclate')",
+    "expected": {
+      "category": "Order",
+      "items": [
+        {
+          "name": "Mocha",
+          "quantity": 1
+        },
+        {
+          "name": "Chocolate Chip Cookie",
+          "quantity": 2
+        },
+        {
+          "name": "Hot Chocolate",
+          "quantity": 1
+        }
+      ]
+    },
+    "actual": {
+      "category": "Order",
+      "items": [
+        {
+          "name": "mochaa",
+          "quantity": 1
+        },
+        {
+          "name": "choc chip cookis",
+          "quantity": 2
+        },
+        {
+          "name": "hot choclate",
+          "quantity": 1
+        }
+      ]
+    },
+    "category_match": true,
+    "items_match": false,
+    "passed": false
+  },
+  {
+    "id": 8,
+    "edge_case": "Order modification request",
+    "expected": {
+      "category": "Order",
+      "items": [
+        {
+          "name": "Iced Vanilla Latte (Almond Milk)",
+          "quantity": 1
+        }
+      ]
+    },
+    "actual": {
+      "category": "Order",
+      "items": [
+        {
+          "name": "iced vanilla latte",
+          "quantity": 1
+        }
+      ]
+    },
+    "category_match": true,
+    "items_match": false,
+    "passed": false
+  },
+  {
+    "id": 9,
+    "edge_case": "Billing error plus missing item complaint",
+    "expected": {
+      "category": "Complaint",
+      "items": [
+        {
+          "name": "Cinnamon Roll",
+          "quantity": 1
+        }
+      ]
+    },
+    "actual": {
+      "category": "Complaint",
+      "items": []
+    },
+    "category_match": true,
+    "items_match": false,
+    "passed": false
+  },
+  {
+    "id": 10,
+    "edge_case": "Seating reservation + dietary availability inquiry",
+    "expected": {
+      "category": "Info",
+      "items": []
+    },
+    "actual": {
+      "category": "Info",
+      "items": []
+    },
+    "category_match": true,
+    "items_match": true,
+    "passed": true
+  }
+]
