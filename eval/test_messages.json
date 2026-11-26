@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "name": "Sara Khan",
+    "message": "Last time my iced latte was completely spilled in the bag, which was super frustrating. Anyway, can I please get two caramel macchiatos and one blueberry muffin today?",
+    "expected": {
+      "category": "Order",
+      "items": [
+        { "name": "Caramel Macchiato", "quantity": 2 },
+        { "name": "Blueberry Muffin", "quantity": 1 }
+      ]
+    },
+    "edge_case": "Mixed past complaint with an active new order"
+  },
+  {
+    "id": 2,
+    "name": "Bilal Ahmed",
+    "message": "Thanks a lot for serving me lukewarm espresso and stale croissants this morning—definitely the worst $18 I have ever spent.",
+    "expected": {
+      "category": "Complaint",
+      "items": [
+        { "name": "Espresso", "quantity": 1 },
+        { "name": "Croissant", "quantity": 1 }
+      ]
+    },
+    "edge_case": "Sarcastic 'Thanks a lot' phrasing masking a complaint"
+  },
+  {
+    "id": 3,
+    "name": "Ayesha Tariq",
+    "message": "Do you guys make iced oat milk matcha lattes, and are you still open after 9 PM?",
+    "expected": {
+      "category": "Info",
+      "items": []
+    },
+    "edge_case": "Mentions a drink name inside a menu/hours question without ordering"
+  },
+  {
+    "id": 4,
+    "name": "Usman Raza",
+    "message": "I need half a dozen glazed donuts, a couple of cold brews, and three flat whites for our office meeting.",
+    "expected": {
+      "category": "Order",
+      "items": [
+        { "name": "Glazed Donut", "quantity": 6 },
+        { "name": "Cold Brew", "quantity": 2 },
+        { "name": "Flat White", "quantity": 3 }
+      ]
+    },
+    "edge_case": "Word-based quantities ('half a dozen', 'a couple of', 'three')"
+  },
+  {
+    "id": 5,
+    "name": "Zainab Malik",
+    "message": "I ordered two cappuccinos 40 minutes ago and nothing has arrived yet, plus nobody is answering your phone.",
+    "expected": {
+      "category": "Complaint",
+      "items": [
+        { "name": "Cappuccino", "quantity": 2 }
+      ]
+    },
+    "edge_case": "Delivery delay complaint referencing ordered items"
+  },
+  {
+    "id": 6,
+    "name": "Hamza Siddiqui",
+    "message": "Thinking about grabbing an americano later, how much caffeine is in your large size compared to a double espresso?",
+    "expected": {
+      "category": "Info",
+      "items": []
+    },
+    "edge_case": "Product nutrition inquiry that should not trigger an order"
+  },
+  {
+    "id": 7,
+    "name": "Nadia Farooq",
+    "message": "pls send 1 mochaa, 2 choc chip cookis, and 1 hot choclate asap",
+    "expected": {
+      "category": "Order",
+      "items": [
+        { "name": "Mocha", "quantity": 1 },
+        { "name": "Chocolate Chip Cookie", "quantity": 2 },
+        { "name": "Hot Chocolate", "quantity": 1 }
+      ]
+    },
+    "edge_case": "Heavy spelling typos and shorthand ('mochaa', 'cookis', 'choclate')"
+  },
+  {
+    "id": 8,
+    "name": "Omar Sheikh",
+    "message": "I actually wanted almond milk instead of regular milk on the iced vanilla latte I just submitted—can you switch that?",
+    "expected": {
+      "category": "Order",
+      "items": [
+        { "name": "Iced Vanilla Latte (Almond Milk)", "quantity": 1 }
+      ]
+    },
+    "edge_case": "Order modification request"
+  },
+  {
+    "id": 9,
+    "name": "Hira Javed",
+    "message": "You charged my card twice for my order yesterday and still forgot my cinnamon roll!",
+    "expected": {
+      "category": "Complaint",
+      "items": [
+        { "name": "Cinnamon Roll", "quantity": 1 }
+      ]
+    },
+    "edge_case": "Billing error plus missing item complaint"
+  },
+  {
+    "id": 10,
+    "name": "Kamran Butt",
+    "message": "Can I book your patio area for 12 people this Saturday afternoon, and do you have gluten-free pastries?",
+    "expected": {
+      "category": "Info",
+      "items": []
+    },
+    "edge_case": "Seating reservation + dietary availability inquiry"
+  }
+]
