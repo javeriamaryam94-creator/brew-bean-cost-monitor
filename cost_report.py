@@ -20,13 +20,17 @@ def main():
     avg_cost = df["cost"].mean() if total_requests else 0.0
     cost_per_100 = avg_cost * 100
 
-    success_rate = 0.0
-    intent_acc = 0.0
+    passed_count = 0
+    intent_count = 0
+    total_eval = 0
     if RESULTS_FILE.exists():
         results = json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
-        if results:
-            success_rate = sum(1 for r in results if r.get("passed")) / len(results) * 100
-            intent_acc = sum(1 for r in results if r.get("category_match")) / len(results) * 100
+        total_eval = len(results)
+        passed_count = sum(1 for r in results if r.get("passed"))
+        intent_count = sum(1 for r in results if r.get("category_match"))
+
+    success_rate = (passed_count / total_eval * 100) if total_eval else 0.0
+    intent_acc = (intent_count / total_eval * 100) if total_eval else 0.0
 
     print("=" * 52)
     print("  BREW & BEAN AI COST & EVALUATION REPORT")
@@ -38,8 +42,8 @@ def main():
     print(f"Average Cost / Request       : ${avg_cost:.6f}")
     print(f"Projected Cost / 100 Requests: ${cost_per_100:.6f}")
     print("-" * 52)
-    print(f"Success Rate (Strict Match)  : {success_rate:.1f}% (4/10)")
-    print(f"Secondary Metric - Intent    : {intent_acc:.1f}% (10/10)")
+    print(f"Success Rate (Strict Match)  : {success_rate:.1f}% ({passed_count}/{total_eval})")
+    print(f"Secondary Metric - Intent    : {intent_acc:.1f}% ({intent_count}/{total_eval})")
     print("=" * 52)
 
 if __name__ == "__main__":
